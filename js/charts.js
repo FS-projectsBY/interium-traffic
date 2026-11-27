@@ -24,7 +24,7 @@ function textWidth(text, font = '500 12px Segoe UI,Arial,sans-serif') {
 export function compactEventTitle(title) {
   return String(title).replace(/\s+/g, ' ').trim()
     .replace(/^Мастер-класс /i, 'МК ')
-    .replace(/^Открытие тренаж[её]рного зала /i, 'Открытие ')
+    .replace(/^(Праздничное )?открытие тренаж[её]рного зала /i, 'Открытие ')
     .replace(/^Техническое открытие /i, 'Тех. открытие ')
     .replace(/^(Новый шоурум|Открытие шоурума|Новый салон|Появление бренда|Появление) /i, '')
     .replace(/^Выставка витебских художников$/, 'Выставка художников')
@@ -57,8 +57,11 @@ export function dailyChart({ rows, start, end, events = [], trend = [], ghost = 
   const MAXLABEL = 194;
   groups.forEach(g => {
     const suffix = g.items.length > 2 ? ' +' + (g.items.length - 2) : '';
-    const shortName = e => compactEventTitle(e.title).replace(/^(МК|Открытие|Шоурум) /i, '').replace(/^VINYL SOUND:.*/, 'VINYL SOUND');
-    let name = g.items.length > 1 ? g.items.slice(0, 2).map(l => shortName(l.event)).join(' · ') : compactEventTitle(g.items[0].event.title);
+    const shortName = e => compactEventTitle(e.title).replace(/^(МК|Открытие|Шоурум) /i, '').replace(/\s*\([^)]*\)/g, '').replace(/^VINYL SOUND:.*/, 'VINYL SOUND');
+    // В общей подписи сначала открытия, затем подтверждённые события: они важнее для потока.
+    const rank = e => (e.type === 'opening' ? 0 : 2) + (e.status === 'confirmed' ? 0 : 1);
+    const items = [...g.items].sort((a, b) => rank(a.event) - rank(b.event));
+    let name = items.length > 1 ? items.slice(0, 2).map(l => shortName(l.event)).join(' · ') : compactEventTitle(items[0].event.title);
     if (textWidth(name + suffix) > MAXLABEL - 10) { while (name.length && textWidth(name + '…' + suffix) > MAXLABEL - 10) name = name.slice(0, -1); name = name.trimEnd() + '…'; }
     g.caption = name + suffix; g.title = g.items.map(l => l.title).join('\n'); g.w = textWidth(g.caption);
   });
