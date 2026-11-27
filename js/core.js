@@ -132,8 +132,9 @@ function anomalies(records, events, start, end) {
   return records.filter(r => r.date >= start && r.date <= end).map(r => {
     const b = baseline(records, r.date, events);
     // Объяснение: сначала короткие события основного графика (до 3 дней), затем остальные.
+    // Длинные акции вне основного графика (например, «весь месяц») один день не объясняют.
     const len = e => days(e.date, e.end || e.date).length;
-    const on = events.filter(e => e.date && e.date <= r.date && (e.end || e.date) >= r.date)
+    const on = events.filter(e => e.date && e.date <= r.date && (e.end || e.date) >= r.date && (e.timeline !== false || len(e) <= 3))
       .sort((a, b) => (a.timeline === false) - (b.timeline === false) || (len(a) > 3) - (len(b) > 3) || len(a) - len(b));
     return { ...r, baseline: b.median, change: b.median ? pct(r.total, b.median) : null, holiday: holidayName(r.date) || workingSaturday(r.date), events: on };
   }).filter(r => r.change !== null && Math.abs(r.change) >= 30 && Math.abs(r.total - r.baseline) >= 200).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
@@ -159,6 +160,12 @@ function monthly(records) {
   const out = months.map(m => { const p = period('month', m), s = summary(records, p.start, p.end); return { month: m, avg: s.avg, total: s.total, count: s.count, expected: s.expected }; });
   // Сравнение только с предыдущим календарным месяцем, если он есть в данных.
   out.forEach((x, i) => { const prev = add(x.month + '-01', -1).slice(0, 7); x.change = i && out[i - 1].month === prev ? pct(x.avg, out[i - 1].avg) : null; });
+  // Текущий неполный месяц сравнивается с теми же числами прошлого месяца — как в сводке и в отчёте за месяц.
+  out.forEach(x => {
+    if (x.change === null || x.count >= x.expected) return;
+    const p = period('month', x.month), c = comparison(records, p.start, p.end, 'month');
+    if (c && c.change !== null) { x.change = c.change; x.sameDays = true; }
+  });
   return out;
 }
 const shares = s => s.total ? s.entries.map(v => v / s.total * 100) : [null, null, null];
