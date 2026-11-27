@@ -247,7 +247,7 @@ function renderReport() {
 
   // Месяц к месяцу — средний день
   const months = T.monthly(recs).slice(-12), maxAvg = Math.max(1, ...months.map(x => x.avg || 0));
-  $('monthChart').innerHTML = months.map(x => `<div class="month-row ${x.count < x.expected ? 'partial' : ''} ${x.month === p.start.slice(0, 7) && mode === 'month' ? 'selected' : ''}"><span>${h(new Date(x.month + '-01T12:00:00Z').toLocaleDateString('ru-RU', { month: 'short', year: '2-digit', timeZone: 'UTC' }))}<small>${x.count}/${x.expected} дн.</small></span><div class="bar"><div style="width:${(x.avg || 0) / maxAvg * 100}%"></div></div><strong>${fmt(x.avg)}</strong><em class="${x.change > 0 ? 'up' : x.change < 0 ? 'down' : ''}">${x.change === null ? '' : percent(x.change)}</em></div>`).join('') || '<p class="empty">Нет данных.</p>';
+  $('monthChart').innerHTML = months.map(x => `<div class="month-row ${x.count < x.expected ? 'partial' : ''} ${x.month === p.start.slice(0, 7) && mode === 'month' ? 'selected' : ''}"><span>${h(new Date(x.month + '-01T12:00:00Z').toLocaleDateString('ru-RU', { month: 'short', year: '2-digit', timeZone: 'UTC' }))}<small>${x.count}/${x.expected} дн.</small></span><div class="bar"><div style="width:${(x.avg || 0) / maxAvg * 100}%"></div></div><strong>${fmt(x.avg)}</strong><em class="${x.change > 0 ? 'up' : x.change < 0 ? 'down' : ''}"${x.sameDays ? ' title="к тем же числам прошлого месяца"' : ''}>${x.change === null ? '' : percent(x.change)}${x.sameDays ? '*' : ''}</em></div>`).join('') || '<p class="empty">Нет данных.</p>';
 
   // Входы
   const sh = T.shares(s), psh = c && c.previous.count ? T.shares(c.previous) : null;
