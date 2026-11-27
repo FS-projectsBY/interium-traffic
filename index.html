@@ -20,6 +20,7 @@
 </header>
 <nav id="nav" aria-label="Разделы" hidden>
   <button data-view="report" class="active">Аналитика</button>
+  <button data-view="analysis">Обзор</button>
   <button data-view="input" data-need="editor">Ввод данных</button>
   <button data-view="events">События</button>
   <button data-view="admin" data-need="admin">Управление</button>
@@ -137,6 +138,11 @@
   <h2 class="saved-days-title">Сохранённые дни</h2>
   <div class="filters"><label>Месяц<input type="month" id="dataMonth"></label><button id="allDays">Вся история</button><span id="dataCount"></span></div>
   <div class="table-shell"><table><thead><tr><th>Дата</th><th>День</th><th>Вход 1</th><th>Вход 2</th><th>Вход 3</th><th>Всего</th><th>Переход</th><th>Кто внёс</th><th></th></tr></thead><tbody id="dataRows"></tbody></table></div>
+</section>
+
+<section id="view-analysis" hidden>
+  <div class="heading"><div><p class="eyebrow">ОБЗОР ЗА ВСЁ ВРЕМЯ</p><h1>Почему меняется посещаемость</h1><p class="muted">Главные выводы, взаимосвязи и необычные дни. Пересчитывается автоматически по всем внесённым данным.</p></div></div>
+  <div id="analysisBody"></div>
 </section>
 
 <section id="view-events" hidden>
