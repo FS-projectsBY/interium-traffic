@@ -1,6 +1,7 @@
 // Интерфейс программы посещаемости ТЦ «Интериум».
 import { CONFIG } from './config.js';
 import { createStore, ROLES } from './store.js';
+import { analysisHTML } from './analysis.js';
 import { h, fmt, percent, date, shortDate, WD, WD_FULL, monthName, dailyChart, weekdayChart, compactEventTitle } from './charts.js';
 
 const T = globalThis.Traffic;
@@ -39,10 +40,11 @@ function humanError(err) {
 function download(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); }
 function show(name) {
   view = name;
-  ['login', 'noaccess', 'report', 'input', 'events', 'admin'].forEach(v => $('view-' + v).hidden = v !== name);
+  ['login', 'noaccess', 'report', 'analysis', 'input', 'events', 'admin'].forEach(v => $('view-' + v).hidden = v !== name);
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   if (name === 'admin') renderAdmin();
   if (name === 'input') renderInput(true);
+  if (name === 'analysis') renderAnalysis();
 }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => show(b.dataset.view));
 function applyRole() {
@@ -113,6 +115,13 @@ function onData(next) {
   if (firstData) { firstData = false; initPeriod(); $('qDate').value = nextInputDate(); $('quickFields').innerHTML = ''; }
   refreshMonths(); renderReport(); renderInput(false); renderEvents();
   if (view === 'admin') renderLogSoon();
+  if (view === 'analysis') renderAnalysis();
+}
+function renderAnalysis() {
+  // Комментарий администратора к последнему месяцу с данными (если есть)
+  const m = lastDate().slice(0, 7), note = data.notes?.['month-' + m] || null;
+  try { $('analysisBody').innerHTML = analysisHTML({ records: data.records, events: data.events, note }); }
+  catch (err) { console.error(err); $('analysisBody').innerHTML = '<div class="panel"><p class="warning">Не удалось построить обзор: ' + h(err.message) + '</p></div>'; }
 }
 
 // ---------- Период отчёта ----------
