@@ -47,10 +47,10 @@
     </div>
     <div id="loginDemo" hidden>
       <p class="muted">Выберите роль для проверки:</p>
-      <div class="demo-roles"><button type="button" data-demo-role="editor" class="primary">Охрана — ввод</button><button type="button" data-demo-role="viewer">Просмотр</button><button type="button" data-demo-role="admin">Администратор</button></div>
+      <div class="demo-roles"><button type="button" data-demo-role="editor" class="primary">Ввод данных</button><button type="button" data-demo-role="viewer">Гость — просмотр</button><button type="button" data-demo-role="admin">Администратор</button></div>
     </div>
     <p id="loginError" role="alert"></p>
-    <p class="muted small">Логин и пароль выдаёт администратор. Охрана вносит данные, остальные сотрудники видят отчёты.</p>
+    <p class="muted small">Логин и пароль выдаёт администратор. Охрана и маркетинг вносят посещаемость и события, остальные видят отчёты.</p>
   </form>
 </section>
 
@@ -161,12 +161,12 @@
   <div class="grid2">
     <article class="panel">
       <h2>Сотрудники и права</h2>
-      <p class="muted">«Охрана» вносит посещаемость и события. «Просмотр» видит отчёты, но ничего не меняет.</p>
+      <p class="muted">«Ввод данных» — вносит и исправляет посещаемость и события (охрана, маркетинг). «Гость — просмотр» видит отчёты, но ничего не меняет. «Администратор» — то же, что ввод, плюс логины и резервные копии. Логинов с одной ролью может быть сколько угодно: удобнее давать каждому свой, тогда в журнале видно, кто что внёс.</p>
       <div id="users"></div>
       <form id="userForm" class="form-grid user-form" novalidate>
-        <label>Логин<input id="uLogin" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="например, ohrana" required></label>
-        <label>Имя<input id="uName" maxlength="120" placeholder="Например, Пост охраны"></label>
-        <label>Роль<select id="uRole"><option value="editor">Охрана — ввод данных</option><option value="viewer" selected>Просмотр</option><option value="admin">Администратор</option></select></label>
+        <label>Логин<input id="uLogin" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="например, ohrana или marketing" required></label>
+        <label>Имя<input id="uName" maxlength="120" placeholder="Например, Маркетинг"></label>
+        <label>Роль<select id="uRole"><option value="editor">Ввод данных (охрана, маркетинг)</option><option value="viewer" selected>Гость — просмотр</option><option value="admin">Администратор</option></select></label>
         <label>Пароль (для нового логина)<input id="uPassword" type="text" autocomplete="new-password" minlength="8" placeholder="не меньше 8 символов"></label>
         <p class="full muted small">Для нового сотрудника задайте логин и пароль и передайте их ему. Чтобы изменить роль существующего, укажите его логин без пароля. Забытый пароль восстановить нельзя: закройте старый логин и создайте новый.</p>
         <div class="full"><button class="primary" type="submit">Добавить или изменить</button></div>
