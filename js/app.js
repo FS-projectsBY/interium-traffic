@@ -182,7 +182,7 @@ function pulseHTML() {
   const mp = T.period('month', last.date.slice(0, 7)), mc = T.comparison(recs, mp.start, mp.end, 'month');
   const tile = (label, value, change, note) => `<div class="pulse-tile"><label>${label}</label><strong>${value}</strong>${change !== null && change !== undefined ? `<span class="delta ${change >= 0 ? 'up' : 'down'}">${percent(change)}</span>` : ''}<small>${note}</small></div>`;
   const status = missing.length
-    ? `<div class="pulse-status warn"><b>Не внесено ${missing.length === 1 ? 'за ' + shortDate(missing[0]) : missing.length + ' дн.: ' + missing.slice(0, 4).map(shortDate).join(', ') + (missing.length > 4 ? '…' : '')}</b>${can('editor') ? '<button class="text-button" id="pulseFill">Внести</button>' : '<span>Охрана ещё не ввела данные.</span>'}</div>`
+    ? `<div class="pulse-status warn"><b>Не внесено ${missing.length === 1 ? 'за ' + shortDate(missing[0]) : missing.length + ' дн.: ' + missing.slice(0, 4).map(shortDate).join(', ') + (missing.length > 4 ? '…' : '')}</b>${can('editor') ? '<button class="text-button" id="pulseFill">Внести</button>' : '<span>Данные ещё не внесены.</span>'}</div>`
     : `<div class="pulse-status ok">Данные внесены по ${date(last.date)}</div>`;
   const dayNote = b.median !== null ? `к обычн. ${WD_DAT[lw]} (≈${fmt(b.median)})` : (b.limitedBy ? 'мало дней после «' + h(compactEventTitle(b.limitedBy.title)) + '»' : 'мало истории для сравнения');
   return status + `<div class="pulse-tiles">` +
@@ -407,7 +407,7 @@ $('qMode').onchange = () => { try { localStorage.setItem('interium-input-mode', 
 $('quickForm').onsubmit = async ev => {
   ev.preventDefault(); $('qError').textContent = ''; $('qSaved').textContent = '';
   try {
-    if (!can('editor')) throw Error('Ввод доступен только охране и администратору.');
+    if (!can('editor')) throw Error('Ввод доступен только логинам с правом ввода данных.');
     const d = $('qDate').value; if (!T.validDate(d)) throw Error('Выберите дату.');
     if (d > today()) throw Error('Нельзя вносить посещения на будущую дату.');
     const v = quickValues(), before = data.records.find(r => r.date === d) || null;
