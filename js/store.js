@@ -6,7 +6,7 @@ const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const lower = s => String(s || '').trim().toLowerCase();
 const clean = o => JSON.parse(JSON.stringify(o ?? null));
 
-export const ROLES = { admin: 'Администратор', editor: 'Охрана — ввод данных', viewer: 'Просмотр' };
+export const ROLES = { admin: 'Администратор', editor: 'Ввод данных (охрана, маркетинг)', viewer: 'Гость — просмотр' };
 
 export async function createStore(config) {
   const wantLocal = new URLSearchParams(location.search).has('local') || !config?.firebase?.apiKey;
