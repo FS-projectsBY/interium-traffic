@@ -1,7 +1,7 @@
 rules_version = '2';
 // Правила доступа к общей базе посещаемости ТЦ «Интериум».
 // • Администраторы — список adminEmails() ниже (тот же, что в js/config.js): всё, включая выдачу прав и удаление.
-// • Роль editor («Охрана») — вносит и исправляет посещаемость и события.
+// • Роль editor («Ввод данных»: охрана, маркетинг) — вносит и исправляет посещаемость, вносит, исправляет и удаляет события.
 // • Роль viewer («Просмотр») — только чтение.
 // Роль хранится в users/{почта}. Без роли данные не читаются.
 // Вход — логин и пароль (Firebase Email/Password). Логин сотрудника — служебный адрес «логин@interium.local».
@@ -63,7 +63,7 @@ service cloud.firestore {
     match /events/{id} {
       allow read: if canView();
       allow create, update: if canEdit() && id.size() <= 120 && validEvent();
-      allow delete: if canAdmin();
+      allow delete: if canEdit();
     }
 
     // Журнал изменений: только добавление, автор и время — настоящие. Изменять и удалять нельзя.
@@ -73,8 +73,8 @@ service cloud.firestore {
         && request.resource.data.by == email() && request.resource.data.at == request.time
         && request.resource.data.target is string && request.resource.data.target.size() <= 120
         && request.resource.data.keys().hasOnly(['at', 'by', 'action', 'target', 'before', 'after'])
-        && (request.resource.data.action in ['day.create', 'day.update', 'event.create', 'event.update']
-            || (request.resource.data.action in ['day.delete', 'event.delete', 'import'] && canAdmin()));
+        && (request.resource.data.action in ['day.create', 'day.update', 'event.create', 'event.update', 'event.delete']
+            || (request.resource.data.action in ['day.delete', 'import'] && canAdmin()));
       allow update, delete: if false;
     }
 
